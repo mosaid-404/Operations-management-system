@@ -8,7 +8,8 @@ import {
   LogOut, Info, MinusCircle, MessageSquareQuote, FileSpreadsheet, Zap,
   CloudUpload, UserCircle, MapPin, Factory, Hash, ListTree, DownloadCloud, UploadCloud,
   IdCard, Route, Check, Repeat, MoveLeft, Building2, Upload, Image as ImageIcon,
-  LogOut as LogOutIcon, CalendarDays, Calendar, KeyRound, PlusCircle as PlusIcon
+  LogOut as LogOutIcon, CalendarDays, Calendar, KeyRound, PlusCircle as PlusIcon,
+  Sparkles
 } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import { Driver, ShiftRecord, Deduction, Note, ShiftDefinition, NoteItem, AppSettings, ExtraWork } from './types';
@@ -42,7 +43,7 @@ const App: React.FC = () => {
   
   const [settings, setSettings] = useState<AppSettings>(() => {
     const saved = localStorage.getItem('settings_v3');
-    return saved ? JSON.parse(saved) : { adminUsername: 'admin', adminPassword: 'admin', darkMode: false, companyName: '' };
+    return saved ? JSON.parse(saved) : { adminUsername: 'admin', adminPassword: 'admin', darkMode: false, companyName: 'نظام إدارة التشغيل' };
   });
 
   const [drivers, setDrivers] = useState<Driver[]>(() => {
@@ -93,6 +94,7 @@ const App: React.FC = () => {
   
   const [isNoteModalOpen, setIsNoteModalOpen] = useState(false);
   const [isDeductionModalOpen, setIsDeductionModalOpen] = useState(false);
+  const [isNoteVisible, setIsNoteVisible] = useState(false);
   const [isExtraWorkModalOpen, setIsExtraWorkModalOpen] = useState(false);
   
   const [confirmDialog, setConfirmDialog] = useState<{
@@ -475,38 +477,51 @@ const App: React.FC = () => {
         </div>
       )}
       
-      <header className={`${settings.darkMode ? 'bg-slate-900 border-b border-slate-800' : 'bg-slate-900'} text-white h-20 sm:h-20 sticky ${isReadOnly ? 'top-8' : 'top-0'} z-20 shadow-xl no-print flex items-center`}>
-        <div className="max-w-6xl mx-auto w-full px-4 flex justify-between items-center relative">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 bg-white/10 rounded-xl flex items-center justify-center overflow-hidden border border-white/5 shadow-inner">
-              {settings.logoUrl ? (
-                <img src={settings.logoUrl} alt="Logo" className="w-full h-full object-cover" />
-              ) : (
-                <Building2 className="text-emerald-400" size={24} />
-              )}
+      <header className={`${settings.darkMode ? 'bg-slate-900 border-b border-slate-800 shadow-2xl shadow-indigo-500/5' : 'bg-slate-900 shadow-2xl shadow-slate-950/20'} text-white h-20 sm:h-24 sticky ${isReadOnly ? 'top-8' : 'top-0'} z-20 no-print flex items-center overflow-hidden`}>
+        {/* Animated Header Background Pulse */}
+        <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500/5 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2" />
+        <div className="absolute bottom-0 left-0 w-64 h-64 bg-emerald-500/5 rounded-full blur-[100px] translate-y-1/2 -translate-x-1/2" />
+
+        <div className="max-w-6xl mx-auto w-full px-4 flex justify-between items-center relative z-10">
+          <div className="flex items-center gap-4">
+            <div className="relative group">
+              <div className="absolute -inset-1 bg-gradient-to-tr from-indigo-500 to-emerald-400 rounded-2xl blur opacity-20 group-hover:opacity-40 transition duration-500"></div>
+              <div className="relative w-12 h-12 sm:w-14 sm:h-14 bg-white/5 rounded-2xl flex items-center justify-center overflow-hidden border border-white/10 shadow-2xl backdrop-blur-sm">
+                {settings.logoUrl ? (
+                  <img src={settings.logoUrl} alt="Logo" className="w-full h-full object-cover" />
+                ) : (
+                  <Building2 className="text-emerald-400" size={28} />
+                )}
+              </div>
             </div>
-            <h1 className="text-xl font-black flex flex-col leading-tight">
-              <span className="text-[9px] opacity-40 uppercase tracking-widest font-normal">نظام إدارة تشغيل</span>
-              {settings.companyName || ''}
-            </h1>
+            
+            <div className="flex flex-col">
+              <div className="flex items-center gap-1.5 mb-0.5">
+                <Sparkles size={12} className="text-amber-400 animate-pulse" />
+                <span className="text-[10px] font-black opacity-40 uppercase tracking-[0.2em] leading-none">إدارة تشغيل</span>
+              </div>
+              <h1 className="text-lg sm:text-2xl font-black tracking-tight flex items-center gap-2">
+                <span className="premium-text drop-shadow-sm">{settings.companyName || 'النظام الرقمي'}</span>
+              </h1>
+            </div>
           </div>
 
-          <div className="flex gap-2 items-center">
+          <div className="flex gap-2.5 items-center">
             {!isReadOnly && (
-              <button onClick={() => setIsSettingsOpen(true)} className="p-2.5 bg-slate-800 rounded-xl border border-slate-700 transition-colors hover:bg-slate-700">
-                <Settings2 size={20} className="text-slate-400" />
+              <button onClick={() => setIsSettingsOpen(true)} className="p-3 bg-white/5 hover:bg-white/10 rounded-2xl border border-white/5 transition-all duration-300 active:scale-95 group">
+                <Settings2 size={20} className="text-slate-400 group-hover:text-white transition-colors" />
               </button>
             )}
             
             {isGuestMode ? (
-              <button onClick={handleLogout} className="bg-rose-600 h-11 px-4 rounded-xl flex items-center gap-2 text-sm font-black active:scale-95">
+              <button onClick={handleLogout} className="bg-rose-600/10 hover:bg-rose-600 text-rose-500 hover:text-white border border-rose-600/20 h-12 px-5 rounded-2xl flex items-center gap-2 text-sm font-black transition-all duration-300 active:scale-95">
                 <LogOutIcon size={18} />
                 <span>خروج</span>
               </button>
             ) : (
-              <button onClick={() => isReadOnly ? handleLogout() : setIsDriverModalOpen(true)} className={`${isReadOnly ? 'bg-rose-600' : 'bg-emerald-600'} h-11 px-4 rounded-xl flex items-center gap-2 text-sm font-black transition-transform active:scale-95`}>
-                {isReadOnly ? <LogOut size={18} /> : <UserPlus size={18} />}
-                <span className="hidden sm:inline">{isReadOnly ? 'خروج' : 'سائق جديد'}</span>
+              <button onClick={() => isReadOnly ? handleLogout() : setIsDriverModalOpen(true)} className={`${isReadOnly ? 'bg-rose-600' : 'bg-gradient-to-r from-emerald-600 to-teal-500'} h-12 px-6 rounded-2xl flex items-center gap-2 text-sm font-black shadow-lg shadow-emerald-500/10 transition-all duration-300 active:scale-95 active:shadow-none`}>
+                {isReadOnly ? <LogOut size={18} /> : <UserPlus size={20} />}
+                <span className="hidden sm:inline">{isReadOnly ? 'تسجيل الخروج' : 'سائق جديد'}</span>
               </button>
             )}
           </div>
