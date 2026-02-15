@@ -22,6 +22,8 @@ import ConfirmDialog from './components/ConfirmDialog';
 
 const DEFAULT_SHIFTS: ShiftDefinition[] = [{ id: 'default', name: 'وردية أساسية', price: 700, category: 'round' }];
 
+const APP_TITLE = 'إدارة التشغيل';
+
 const toEnglishDigits = (str: string) => {
   if (!str) return '';
   return str.toString().replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d).toString());
@@ -43,7 +45,7 @@ const App: React.FC = () => {
   const [isReadOnly, setIsReadOnly] = useState(() => sessionStorage.getItem('is_readonly') === 'true');
   const [isGuestMode, setIsGuestMode] = useState(() => sessionStorage.getItem('is_guest') === 'true');
   
-  const [settings, setSettings] = useState<AppSettings>({ adminUsername: 'admin', adminPassword: 'admin', darkMode: false, companyName: 'نظام إدارة التشغيل' });
+  const [settings, setSettings] = useState<AppSettings>({ adminUsername: 'admin', adminPassword: 'admin', darkMode: false, companyName: 'إدارة التشغيل' });
   const [drivers, setDrivers] = useState<Driver[]>([]);
   const [records, setRecords] = useState<ShiftRecord[]>([]);
   const [deductions, setDeductions] = useState<Deduction[]>([]);
@@ -75,6 +77,11 @@ const App: React.FC = () => {
   const [newNoteText, setNewNoteText] = useState('');
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const logoInputRef = useRef<HTMLInputElement>(null);
+
+  // تحديث عنوان الصفحة برمجياً لضمان الثبات
+  useEffect(() => {
+    document.title = APP_TITLE;
+  }, []);
 
   // جلب البيانات من Supabase عند التحميل
   useEffect(() => {
@@ -396,7 +403,7 @@ const App: React.FC = () => {
                 <span className="text-[10px] font-black opacity-40 uppercase tracking-[0.2em] leading-none">إدارة تشغيل</span>
               </div>
               <h1 className="text-lg sm:text-2xl font-black tracking-tight flex items-center gap-2">
-                <span className="premium-text drop-shadow-sm">{settings.companyName || 'النظام الرقمي'}</span>
+                <span className="premium-text drop-shadow-sm">{settings.companyName || APP_TITLE}</span>
               </h1>
             </div>
           </div>
@@ -465,7 +472,7 @@ const App: React.FC = () => {
                           <button onClick={handleDeleteDriver} className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10 transition-colors"><Trash2 size={18} /></button>
                         )}
                       </div>
-                      <p className="text-[10px] font-black opacity-40 uppercase tracking-widest mt-1">سائق رسمي لدى {settings.companyName}</p>
+                      <p className="text-[10px] font-black opacity-40 uppercase tracking-widest mt-1">سائق رسمي لدى {settings.companyName || APP_TITLE}</p>
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-2.5">
